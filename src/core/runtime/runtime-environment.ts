@@ -27,7 +27,6 @@ function createBaseEnvironment(runtimeRoot: string): Record<string, string> {
   return {
     TMPDIR: join(runtimeRoot, 'tmp'),
     XDG_CACHE_HOME: join(runtimeRoot, 'cache'),
-    XDG_CONFIG_HOME: join(runtimeRoot, 'config'),
     XDG_STATE_HOME: join(runtimeRoot, 'state'),
     CI: 'true',
   };
@@ -76,6 +75,7 @@ function runPrepareScript(
     throw new Error(`Runtime prepare script not found: ${scriptPath}`);
   }
 
+  const runtimeConfigDir = join(runtimeRoot, 'config');
   const result = spawnSync('bash', [scriptPath], {
     cwd,
     env: {
@@ -84,8 +84,9 @@ function runPrepareScript(
       TAKT_RUNTIME_ROOT: runtimeRoot,
       TAKT_RUNTIME_TMP: join(runtimeRoot, 'tmp'),
       TAKT_RUNTIME_CACHE: join(runtimeRoot, 'cache'),
-      TAKT_RUNTIME_CONFIG: join(runtimeRoot, 'config'),
+      TAKT_RUNTIME_CONFIG: runtimeConfigDir,
       TAKT_RUNTIME_STATE: join(runtimeRoot, 'state'),
+      XDG_CONFIG_HOME: process.env['XDG_CONFIG_HOME'] ?? runtimeConfigDir,
     },
     encoding: 'utf-8',
   });

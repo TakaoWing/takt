@@ -65,6 +65,7 @@ describe('prepareRuntimeEnvironment', () => {
     expect(existsSync(envFile)).toBe(true);
     const envContent = readFileSync(envFile, 'utf-8');
     expect(envContent).toContain('export TMPDIR=');
+    expect(envContent).not.toContain('export XDG_CONFIG_HOME=');
     expect(envContent).toContain('export GRADLE_USER_HOME=');
     expect(envContent).toContain('export npm_config_cache=');
   });
@@ -91,6 +92,22 @@ describe('prepareRuntimeEnvironment', () => {
     expect(result).toBeDefined();
     expect(result?.injectedEnv.CUSTOM_CACHE_DIR).toBe(join(cwd, '.takt', '.runtime', 'custom-cache'));
     expect(existsSync(join(cwd, '.takt', '.runtime', 'custom-cache'))).toBe(true);
+  });
+
+  it('should preserve existing XDG_CONFIG_HOME while preparing runtime', () => {
+    const cwd = mkdtempSync(join(systemTmpDir, 'takt-runtime-env-'));
+    tempDirs.push(cwd);
+
+    const originalConfigHome = '/tmp/opencode-config-home';
+    process.env['XDG_CONFIG_HOME'] = originalConfigHome;
+
+    const result = prepareRuntimeEnvironment(cwd, {
+      prepare: ['node'],
+    });
+
+    expect(result).toBeDefined();
+    expect(process.env['XDG_CONFIG_HOME']).toBe(originalConfigHome);
+    expect(result?.injectedEnv['XDG_CONFIG_HOME']).toBeUndefined();
   });
 });
 
